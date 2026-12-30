@@ -121,7 +121,7 @@ label { display:block; font-weight:600; margin-bottom:14px; } label input, label
 .suma { margin:0 0 10px; color:var(--dorado); font-weight:600; } .suma.bien { color:var(--verde); }
 .carga td { padding:5px; } .carga td.izq { white-space:normal; } .carga td input:not([type=checkbox]) { width:56px; text-align:center; }
 .mensaje { padding:11px 14px; border-radius:2px; background:var(--claro); color:var(--verde); font-weight:600; margin:0 0 12px; }
-.mensaje.error { background:#4a1f1b; color:var(--rojo); } .mensaje.aviso { background:var(--cinta); color:#17140a; }
+.mensaje.error { background:#4a1f1b; color:var(--rojo); } .mensaje.aviso { background:var(--cinta); color:#17140a; } .mensaje.aviso a { color:inherit; }
 .tareas { list-style:none; margin:0; padding:0; } .tareas li { border-bottom:1px solid var(--linea); } .tareas a { display:block; padding:10px 0; text-decoration:none; font-weight:600; } .tareas .urgente a { color:var(--rojo); }
 .acciones-sorteo { display:flex; gap:8px; margin-bottom:20px; }
 .sorteo { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
@@ -2640,7 +2640,7 @@ body:has(.pantalla[id^="admin"]:target) .menu.admin { display:block; }
 <p><a class="mas" href="#fixture">Ver todo el fixture</a></p></section>
 </section>
 </main>
-<footer>Club Avellaneda Central · Actualizado el 30/12 a las 14:31</footer>
+<footer>Club Avellaneda Central · Actualizado el 30/12 a las 14:37</footer>
 <p class="mensaje aviso aviso-demo" role="status" hidden></p>
 <script type="application/json" id="jugadores">[]</script>
 <script>
