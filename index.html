@@ -191,6 +191,9 @@ html { overflow-x:clip; }
   .logo-cancha { width:200px; height:200px; top:22px; left:50%; }
 }
 .campeon h2 { margin:0; font-size:2.6rem; }
+.instalar { display:flex; gap:16px; align-items:flex-start; max-width:560px; padding:16px; background:var(--panel); border:1px solid var(--linea); border-left:5px solid var(--cinta); border-radius:2px; }
+.instalar img { flex:none; border-radius:16px; } .instalar h2, .instalar p { margin:0 0 8px; } .instalar p:last-child { margin:0; } .instalar[hidden] { display:none; }
+@media (display-mode:standalone) { .instalar { display:none; } }
 
 span.logo { display:inline-block; background-color:#fff; background-position:center; background-size:contain; background-repeat:no-repeat; background-origin:content-box; }
 /* Navegación sin JavaScript: se ve la pantalla del enlace elegido */
@@ -2637,7 +2640,7 @@ body:has(.pantalla[id^="admin"]:target) .menu.admin { display:block; }
 <p><a class="mas" href="#fixture">Ver todo el fixture</a></p></section>
 </section>
 </main>
-<footer>Club Avellaneda Central · Actualizado el 30/12 a las 12:58</footer>
+<footer>Club Avellaneda Central · Actualizado el 30/12 a las 13:03</footer>
 <p class="mensaje aviso aviso-demo" role="status" hidden></p>
 <script type="application/json" id="jugadores">[]</script>
 <script>
