@@ -211,6 +211,12 @@ span.logo { display:inline-block; background-color:#fff; background-position:cen
 body:has(.pantalla[id^="admin"]:target) .menu.admin { display:block; }
 .tira { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:4px 16px; padding:7px 16px; background:var(--cinta); color:#17140a; font-weight:600; font-size:.95rem; }
 .tira a { color:inherit; font-weight:800; }
+#envivo { display:grid; background:#8a2a1f; }
+#envivo a { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:2px 12px; padding:10px 16px; color:#fff; text-decoration:none; font-weight:700; border-top:1px solid #ffffff33; }
+#envivo a.final { background:var(--panel); } #envivo i { font-style:normal; font-size:.8rem; background:#fff; color:#8a2a1f; border-radius:2px; padding:1px 7px; } #envivo small { font-weight:500; font-variant-numeric:tabular-nums; } #envivo b { color:var(--cinta); font-variant-numeric:tabular-nums; }
+.tablero { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:4px 10px; align-items:center; text-align:center; background:var(--panel); border:1px solid var(--linea); border-top:4px solid var(--pintura); padding:16px 12px; margin-bottom:20px; }
+.tablero h2 { margin:0; overflow-wrap:break-word; font-size:clamp(1.1rem,5vw,1.6rem); } .tablero .puntos-vivo { font:800 clamp(3rem,14vw,5.5rem)/1 var(--cartel); color:var(--cinta); font-variant-numeric:tabular-nums; } .tablero .medio { font-weight:700; } .tablero .medio b { display:block; font:800 clamp(1.7rem,7vw,2.6rem)/1.1 var(--cartel); font-variant-numeric:tabular-nums; } .tablero small { color:var(--gris); }
+.parciales { max-width:520px; margin:0 auto 24px; }
 .aviso-demo { position:fixed; left:16px; right:16px; bottom:20px; max-width:460px; margin:auto; z-index:9; box-shadow:0 6px 24px #000a; }
 </style>
 </head>
@@ -2825,7 +2831,7 @@ body:has(.pantalla[id^="admin"]:target) .menu.admin { display:block; }
 <p><a class="mas" href="#fixture">Ver todo el fixture</a></p></section>
 </section>
 </main>
-<footer>Club Avellaneda Central · Actualizado el 01/01 a las 18:33</footer>
+<footer>Club Avellaneda Central · Actualizado el 01/01 a las 18:55</footer>
 <p class="mensaje aviso aviso-demo" role="status" hidden></p>
 <script type="application/json" id="jugadores">[{"id":19,"nombre":"Agustín Alonso","equipo":"Inter AC","logo":"l-3-866913e9"},{"id":14,"nombre":"Angel Potolicchio","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":11,"nombre":"David Gamboa","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":25,"nombre":"Ezequiel Cativa","equipo":"Inter AC","logo":"l-3-866913e9"},{"id":15,"nombre":"Fabrico Zeballo","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":7,"nombre":"Francisco Carabajal","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":26,"nombre":"Isaac Lopez","equipo":"Inter AC","logo":"l-3-866913e9"},{"id":17,"nombre":"Ivar Flores","equipo":"Inter AC","logo":"l-3-866913e9"},{"id":24,"nombre":"Leandro Castro","equipo":"Inter AC","logo":"l-3-866913e9"},{"id":22,"nombre":"Leandro Cutin","equipo":"Inter AC","logo":"l-3-866913e9"},{"id":20,"nombre":"Leandro Monasterio","equipo":"Inter AC","logo":"l-3-866913e9"},{"id":8,"nombre":"Luis Diaz","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":18,"nombre":"Mariano Alonso","equipo":"Inter AC","logo":"l-3-866913e9"},{"id":5,"nombre":"Martin Santucho","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":21,"nombre":"Martín Molina","equipo":"Inter AC","logo":"l-3-866913e9"},{"id":6,"nombre":"Mateo Monjes","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":3,"nombre":"Matias Monasterio","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":2,"nombre":"Matias Parisi","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":4,"nombre":"Matias Rodriguez","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":1,"nombre":"Nahuel Galvez","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":16,"nombre":"Paso Cero","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":12,"nombre":"Ramiro Perez","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":23,"nombre":"Rubén Yurquina","equipo":"Inter AC","logo":"l-3-866913e9"},{"id":9,"nombre":"Santiago Espinosa","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":13,"nombre":"Tobias Juarez","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"},{"id":10,"nombre":"Valois Robles","equipo":"Tecnológica Tucuman","logo":"l-1-436d7d9c"}]</script>
 <script>
@@ -2952,6 +2958,141 @@ body:has(.pantalla[id^="admin"]:target) .menu.admin { display:block; }
     if (ruta === "admin-respaldo") avisar("En la app real, acá se descarga la copia.");
     else ir(ruta);
   });
+
+// Reglas del partido: convierte la lista de jugadas en el estado. Lo usan la tablet y el servidor.
+const JUGADAS = ["tiro", "ro", "rd", "ast", "rob", "tap", "per", "fal", "tm", "jugo"];
+const SUMAS = ["ro", "rd", "ast", "rob", "tap", "per", "fal"];
+const VACIO = { pts: 0, c1: 0, e1: 0, c2: 0, e2: 0, c3: 0, e3: 0, ro: 0, rd: 0, ast: 0, rob: 0, tap: 0, per: 0, fal: 0 };
+
+const duracion = (base, q) => (q <= 4 ? base.config.cuarto : base.config.extra) * 60000;
+const nombreCuarto = (q) => (q <= 4 ? ["1.er", "2.º", "3.er", "4.º"][q - 1] + " cuarto" : q === 5 ? "Suplementario" : `${q - 4}.º suplementario`);
+const resta = (reloj, ahora) => Math.max(0, reloj.corre ? reloj.resta - (ahora - reloj.ts) : reloj.resta);
+const textoReloj = (ms) => {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+function calcular(base, eventos) {
+  const anuladas = new Set(eventos.filter((e) => e.t === "anular").map((e) => e.ref));
+  const equipos = base.equipos.map((q) => ({
+    id: q.id, nombre: q.nombre, pts: 0, faltas: 0, tm: 0, sinJugador: { ...VACIO },
+    jugadores: q.jugadores.map((j) => ({ ...VACIO, id: j.id, numero: j.numero, nombre: j.nombre, jugo: false })),
+  }));
+  const st = { id: base.id, nombre: base.nombre, stats: base.config.stats, equipos, cuarto: 1, fin: false,
+    reloj: { corre: 0, resta: duracion(base, 1), ts: 0 }, parciales: [[0, 0]], ultimas: [] };
+  const faltasDe = {}, tmDe = {};
+  for (const e of eventos) {
+    if (anuladas.has(e.id) || e.t === "anular") continue;
+    // Un aviso atrasado de otro dispositivo no pisa el reloj del cuarto siguiente
+    if (e.t === "reloj" && e.q !== st.cuarto) continue;
+    if (e.t === "reloj") { st.reloj = { corre: e.corre ? 1 : 0, resta: e.resta, ts: e.ts }; continue; }
+    if (e.t === "cuarto") {
+      st.cuarto = e.q;
+      while (st.parciales.length < e.q) st.parciales.push([0, 0]);
+      st.reloj = { corre: 0, resta: duracion(base, e.q), ts: e.ts };
+      continue;
+    }
+    if (e.t === "fin") { st.fin = true; st.reloj = { ...st.reloj, corre: 0, resta: 0 }; continue; }
+    const eq = equipos[e.l];
+    if (!eq) continue;
+    if (e.t === "tm") { tmDe[tramo(e.q) + e.l] = (tmDe[tramo(e.q) + e.l] || 0) + 1; st.ultimas.push(e); continue; }
+    const j = e.j ? eq.jugadores.find((x) => x.id === e.j) : eq.sinJugador;
+    if (!j) continue;
+    if (e.t === "jugo") { j.marcado = !!e.ok; continue; }
+    if (e.t === "tiro") {
+      j[(e.ok ? "c" : "e") + e.v] += 1;
+      if (e.ok) {
+        j.pts += e.v; eq.pts += e.v;
+        while (st.parciales.length < e.q) st.parciales.push([0, 0]);
+        st.parciales[e.q - 1][e.l] += e.v;
+      }
+    } else if (SUMAS.includes(e.t)) {
+      j[e.t] += 1;
+      // En el suplementario siguen contando las faltas del último cuarto
+      if (e.t === "fal") { const k = Math.min(e.q, 4) + "-" + e.l; faltasDe[k] = (faltasDe[k] || 0) + 1; }
+    } else continue;
+    if (e.j) j.jugo = true;
+    st.ultimas.push(e);
+  }
+  equipos.forEach((eq, l) => {
+    eq.faltas = faltasDe[Math.min(st.cuarto, 4) + "-" + l] || 0;
+    eq.tm = tmDe[tramo(st.cuarto) + l] || 0;
+    eq.jugadores.forEach((j) => { j.jugo = j.jugo || !!j.marcado; delete j.marcado; });
+  });
+  st.ultimas = st.ultimas.slice(-8).reverse();
+  return st;
+}
+// Los tiempos muertos se cuentan por mitad, y aparte en cada suplementario
+const tramo = (q) => (q <= 2 ? "a" : q <= 4 ? "b" : "x" + q);
+
+function describir(st, e) {
+  const eq = st.equipos[e.l], j = eq.jugadores.find((x) => x.id === e.j);
+  const quien = j ? (j.numero ?? "") + " " + j.nombre : eq.nombre;
+  const que = e.t === "tiro" ? (e.ok ? "" : "erró ") + ["libre", "doble", "triple"][e.v - 1]
+    : { ro: "rebote ofensivo", rd: "rebote defensivo", ast: "asistencia", rob: "robo", tap: "tapa", per: "pérdida", fal: "falta", tm: "tiempo muerto" }[e.t];
+  return { quien: quien.trim(), que };
+}
+
+  const VIVO = "https://vivo.torneoseven.com.ar", FECHAS = ["2027-01-08", "2027-01-09", "2027-01-10", "2027-01-15", "2027-01-16", "2027-01-17", "2027-01-22", "2027-01-23", "2027-01-29", "2027-01-30", "2027-01-31", "2027-02-06", "2027-02-10", "2027-02-13"], cartel = document.getElementById("envivo");
+  let desfase = 0, lista = [], partidoVivo = null, estadoVivo = null, lineaLista, lineaPartido;
+  const hora = () => Date.now() + desfase;
+  const textoCuarto = (p) => (p.fin ? "Final" : nombreCuarto(p.cuarto));
+  const relojDe = (p) => (p.reloj && !p.fin ? textoReloj(resta(p.reloj, hora())) : "");
+  const conectarVivo = (consulta, recibir) => { // se vuelve a conectar sola si se corta
+    let ws, cerrada = false, espera = 2000, latir;
+    const abrir = () => {
+      ws = new WebSocket(VIVO.replace("http", "ws") + "/ws" + consulta);
+      ws.onmessage = (e) => { if (e.data === "pong") return; espera = 2000; const d = JSON.parse(e.data); desfase = d.ahora - Date.now(); recibir(d); };
+      ws.onopen = () => { latir = setInterval(() => { if (ws.readyState === 1) ws.send("ping"); }, 50000); };
+      ws.onclose = () => { clearInterval(latir); if (!cerrada) { setTimeout(() => { if (!cerrada) abrir(); }, espera * (1 + Math.random())); espera = Math.min(espera * 2, 60000); } };
+    };
+    abrir();
+    return { cerrar: () => { cerrada = true; ws.close(); } };
+  };
+  const pintarCartel = (partidos) => {
+    lista = partidos;
+    cartel.innerHTML = lista.map((p) => `<a href="#vivo-${p.id}" class="${p.fin ? "final" : ""}">${p.fin ? "" : "<i>EN VIVO</i>"}<span>${esc(p.equipos[0].nombre)} <b>${p.equipos[0].pts} – ${p.equipos[1].pts}</b> ${esc(p.equipos[1].nombre)}</span><small>${textoCuarto(p)} <span data-reloj="${p.id}">${relojDe(p)}</span></small></a>`).join("");
+  };
+  const seguir = () => { lineaLista ??= conectarVivo("", (d) => pintarCartel(d.partidos)); };
+  const verEnVivo = (id) => {
+    if (id === partidoVivo) { if (id !== null) pintarVivo(); return; }
+    lineaPartido?.cerrar(); lineaPartido = null; partidoVivo = id; estadoVivo = null;
+    if (id === null) return;
+    pintarVivo();
+    lineaPartido = conectarVivo("?partido=" + id, (d) => { if (partidoVivo === id) { estadoVivo = d; pintarVivo(); } });
+  };
+  const pintarVivo = () => {
+    const s = estadoVivo;
+    if (!s) { main.innerHTML = '<p class="nada">Conectando con el partido…</p>'; return; }
+    if (!s.empezado) { main.innerHTML = '<p class="nada">Este partido todavía no empezó en vivo.</p>'; return; }
+    const con = (x) => s.stats.includes(x), tiro = (j, v) => (con("errados") ? `${j["c" + v]}/${j["c" + v] + j["e" + v]}` : j["c" + v]);
+    const cols = [["Pts", (j) => `<b>${j.pts}</b>`], ["Faltas", (j) => j.fal], ["Libres", (j) => tiro(j, 1)], ["Dobles", (j) => tiro(j, 2)], ["Triples", (j) => tiro(j, 3)],
+      con("rebotes") && ["Reb.", (j) => j.ro + j.rd], con("asistencias") && ["Asist.", (j) => j.ast], con("robos") && ["Robos", (j) => j.rob], con("tapas") && ["Tapas", (j) => j.tap], con("perdidas") && ["Pérd.", (j) => j.per]].filter(Boolean);
+    const quien = (j) => (PAGINAS["jugadores-" + j.id] ? `<a href="#jugadores-${j.id}">${esc(j.nombre)}</a>` : esc(j.nombre));
+    const corrido = [...main.querySelectorAll(".desliza")].map((d) => d.scrollLeft);
+    const [a, b] = s.equipos;
+    main.innerHTML = `<h1>${esc(s.nombre)}</h1><div class="tablero"><h2>${esc(a.nombre)}</h2><span class="medio">${textoCuarto(s)}</span><h2>${esc(b.nombre)}</h2>
+      <span class="puntos-vivo">${a.pts}</span><span class="medio"><b data-reloj="">${con("reloj") ? relojDe(s) : ""}</b></span><span class="puntos-vivo">${b.pts}</span>
+      ${s.fin ? "" : `<small>Faltas ${a.faltas}</small><small>en el cuarto</small><small>Faltas ${b.faltas}</small>`}</div>
+      <div class="desliza parciales"><table><thead><tr><th class="izq">Por cuarto</th>${s.parciales.map((_, i) => `<th>${i < 4 ? i + 1 : "S" + (i - 3)}</th>`).join("")}<th>Total</th></tr></thead><tbody>${s.equipos.map((e, l) => `<tr><td class="izq">${esc(e.nombre)}</td>${s.parciales.map((p) => `<td>${p[l]}</td>`).join("")}<td><b>${e.pts}</b></td></tr>`).join("")}</tbody></table></div>
+      ${s.equipos.map((e) => `<section><h2>${esc(e.nombre)}</h2>${e.jugadores.some((j) => j.jugo) ? `<div class="desliza"><table><thead><tr><th>N.º</th><th class="izq">Jugador</th>${cols.map(([n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody>${e.jugadores.filter((j) => j.jugo).sort((x, y) => y.pts - x.pts).map((j) => `<tr><td>${j.numero ?? "–"}</td><td class="izq">${quien(j)}</td>${cols.map(([, f]) => `<td>${f(j)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : '<p class="nada">Todavía no hay nada anotado.</p>'}</section>`).join("")}
+      ${s.fin || !s.ultimas.length ? "" : `<section><h2>Últimas jugadas</h2><ul class="tareas">${s.ultimas.map((e) => { const d = describir(s, e); return `<li><b>${esc(d.quien)}</b>: ${esc(d.que)} <small class="nota">${esc(s.equipos[e.l].nombre)}</small></li>`; }).join("")}</ul></section>`}`;
+    main.querySelectorAll(".desliza").forEach((d, i) => { d.scrollLeft = corrido[i] || 0; });
+  };
+  setInterval(() => {
+    for (const p of lista) { const r = cartel.querySelector(`[data-reloj="${p.id}"]`); if (r) r.textContent = relojDe(p); }
+    const r = main.querySelector('[data-reloj=""]');
+    if (r && estadoVivo?.stats.includes("reloj")) r.textContent = relojDe(estadoVivo);
+  }, 250);
+  const mirar = () => { // los días sin partidos alcanza con preguntar una vez
+    const dia = new Date(Date.now() - 6 * 3600e3).toLocaleDateString("sv"), hoy = new Date().toLocaleDateString("sv");
+    if (FECHAS.includes(dia) || FECHAS.includes(hoy)) return seguir();
+    fetch(VIVO + "/vivo").then((r) => r.json()).then((d) => { if (d.partidos.length) seguir(); }).catch(() => {});
+  };
+  mirar();
+  let visto = Date.now();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !lineaLista && Date.now() - visto > 300000) { visto = Date.now(); mirar(); } });
+
   const volver = () => { const r = deLaDireccion() || "inicio"; if (r !== actual) mostrar(r, false); };
   addEventListener("popstate", volver);
   addEventListener("hashchange", volver);
